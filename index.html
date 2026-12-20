@@ -28,6 +28,7 @@
       const j = await r.json();
       if (!j.ok) throw new Error(j.error || 'Erro ao iniciar.');
       localStorage.setItem('n7_bind', j.bind);
+      localStorage.setItem('n7_session', j.session);
       location.href = j.url;
     } catch (e) {
       err.textContent = e.message;
