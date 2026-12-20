@@ -19,20 +19,26 @@
 (async () => {
   const $ = (id) => document.getElementById(id);
   const p = new URLSearchParams(location.search);
-  let bind = null;
-  try { bind = localStorage.getItem('n7_bind'); } catch (_) {}
+  let bind = null, sid = null;
   try {
+    bind = localStorage.getItem('n7_bind');
+    sid = localStorage.getItem('n7_session');
+  } catch (_) {}
+  const s = p.get('s') || sid || '';
+  const t = p.get('t') || '';
+  try {
+    if (!s) throw new Error('Sessão não encontrada. Toque em OBTER KEY e comece de novo.');
     const r = await fetch(window.N7_API + '/finish', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ s: p.get('s'), t: p.get('t'), bind: bind || '' })
+      body: JSON.stringify({ s, t, bind: bind || '', ref: document.referrer || '' })
     });
     const j = await r.json();
     if (!j.ok) throw new Error(j.error || 'Erro ao gerar a key.');
-    try { localStorage.removeItem('n7_bind'); } catch (_) {}
-    history.replaceState(null, '', 'callback.html'); // tira o token da URL
+    try { localStorage.removeItem('n7_bind'); localStorage.removeItem('n7_session'); } catch (_) {}
+    history.replaceState(null, '', 'callback.html');
     $('title').textContent = 'Sua key está pronta';
-    $('msg').textContent = 'Copie e cole no app. Válida por ' + j.hours + ' horas neste dispositivo.';
+    $('msg').textContent = 'Copie e cole no app. Válida por ' + j.hours + ' horas.';
     $('key').textContent = j.key; $('key').hidden = false;
     $('copy').hidden = false;
     $('copy').onclick = () => navigator.clipboard.writeText(j.key).then(() => { $('copy').textContent = 'Copiada'; });
