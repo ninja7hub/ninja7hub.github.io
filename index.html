@@ -17,18 +17,13 @@
 <script>
   const btn = document.getElementById('get');
   const err = document.getElementById('err');
-  const device = new URLSearchParams(location.search).get('device');
-  if (!device) {
-    btn.disabled = true;
-    err.textContent = 'Abra esta página pelo botão GET KEY do app.';
-  }
   btn.addEventListener('click', async () => {
     btn.disabled = true; err.textContent = '';
     try {
       const r = await fetch(window.N7_API + '/start', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ device })
+        body: '{}'
       });
       const j = await r.json();
       if (!j.ok) throw new Error(j.error || 'Erro ao iniciar.');
