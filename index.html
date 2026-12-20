@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Obter key · Ninja7</title>
+<link rel="stylesheet" href="style.css">
+<script src="config.js"></script>
+</head>
+<body>
+<main class="card">
+  <h1>Pegue sua key</h1>
+  <p>Conclua as etapas do encurtador e volte aqui. Sua key aparece no final e vale por 24 horas.</p>
+  <button id="get">Obter key</button>
+  <p class="err" id="err" role="alert"></p>
+</main>
+<script>
+  const btn = document.getElementById('get');
+  const err = document.getElementById('err');
+  const device = new URLSearchParams(location.search).get('device');
+  if (!device) {
+    btn.disabled = true;
+    err.textContent = 'Abra esta página pelo botão GET KEY do app.';
+  }
+  btn.addEventListener('click', async () => {
+    btn.disabled = true; err.textContent = '';
+    try {
+      const r = await fetch(window.N7_API + '/start', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ device })
+      });
+      const j = await r.json();
+      if (!j.ok) throw new Error(j.error || 'Erro ao iniciar.');
+      localStorage.setItem('n7_bind', j.bind);
+      location.href = j.url;
+    } catch (e) {
+      err.textContent = e.message;
+      btn.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>

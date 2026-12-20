@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sua key · Ninja7</title>
+<link rel="stylesheet" href="style.css">
+<script src="config.js"></script>
+</head>
+<body>
+<main class="card">
+  <h1 id="title">Verificando...</h1>
+  <p id="msg">Aguarde um instante.</p>
+  <div class="key" id="key" hidden></div>
+  <button id="copy" hidden>Copiar key</button>
+  <a class="btn" id="back" href="index.html" hidden>Voltar</a>
+</main>
+<script>
+(async () => {
+  const $ = (id) => document.getElementById(id);
+  const p = new URLSearchParams(location.search);
+  let bind = null;
+  try { bind = localStorage.getItem('n7_bind'); } catch (_) {}
+  try {
+    const r = await fetch(window.N7_API + '/finish', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ s: p.get('s'), t: p.get('t'), bind: bind || '' })
+    });
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || 'Erro ao gerar a key.');
+    try { localStorage.removeItem('n7_bind'); } catch (_) {}
+    history.replaceState(null, '', 'callback.html'); // tira o token da URL
+    $('title').textContent = 'Sua key está pronta';
+    $('msg').textContent = 'Copie e cole no app. Válida por ' + j.hours + ' horas neste dispositivo.';
+    $('key').textContent = j.key; $('key').hidden = false;
+    $('copy').hidden = false;
+    $('copy').onclick = () => navigator.clipboard.writeText(j.key).then(() => { $('copy').textContent = 'Copiada'; });
+  } catch (e) {
+    $('title').textContent = 'Não foi possível gerar a key';
+    $('msg').textContent = e.message;
+    $('back').hidden = false;
+  }
+})();
+</script>
+</body>
+</html>
